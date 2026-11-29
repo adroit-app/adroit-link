@@ -51,6 +51,7 @@
     { "op": "search", "id": "f7", "root": "/work", "pattern": "fn main", "glob": "*.rs", "limit": 50 }
   ],
   "file_reply": [
+    { "op": "done", "id": "f5" },
     { "op": "stat", "id": "f1", "stat": { "kind": "file", "size": 13, "modified": 1764374400000 } },
     { "op": "stat", "id": "f8" },
     { "op": "read", "id": "f2", "contents": "Zm4gbWFpbigpIHt9Cg==", "version": { "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "modified": 1764374400000 } },
