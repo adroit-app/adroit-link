@@ -15,6 +15,7 @@ pub mod mux;
 pub mod noise;
 pub mod pair;
 mod peers;
+pub mod pipe;
 pub mod wire;
 
 pub use admit::*;
@@ -24,4 +25,5 @@ pub use mux::*;
 pub use noise::*;
 pub use pair::*;
 pub use peers::*;
+pub use pipe::*;
 pub use wire::*;

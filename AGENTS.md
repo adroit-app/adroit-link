@@ -39,7 +39,7 @@ Run `just ci` before reporting a change as done. CI runs the same recipe.
 
 | Path | What lives there |
 | --- | --- |
-| `crates/link/` | the link: keys, transports, the Noise handshake, multiplexed streams, admission, pairing and local registration |
+| `crates/link/` | the link: keys, transports, the Noise handshake, multiplexed streams, streams as bytes, admission, pairing and local registration |
 | `crates/link/tests/vectors/` | the wire format's fixed vectors |
 | `crates/protocol/` | what a server and its clients say on the streams: requests, events, sessions as events, the server's files, settings, versions |
 | `crates/protocol/tests/vectors/` | one of each kind of session and file message, as it is written |

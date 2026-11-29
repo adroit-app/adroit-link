@@ -98,21 +98,30 @@ stream id as a 32-bit integer, and a body.
 
 | Name | Carries |
 | --- | --- |
-| `control` | hello, versions, and requests that are not about one session |
-| `workspace` | the work: a snapshot, then numbered patches |
+| `control` | the work host's conversation: the client's requests and the server's events, the work's snapshot and patches among them |
 | `session/<id>` | a session's event log, and the requests about it |
-| `terminal/<id>` | a felis terminal's screens and keys |
+| `terminal/<id>` | one connection to the server's terminal host, as bytes |
 | `file` | the server's files |
 
-An id has no `/`. A side that does not know a name resets the stream.
+An id has no `/`; a terminal stream's id is any name the client chooses. A side
+that does not know a name resets the stream.
 
 ### Messages on a stream
 
-Every stream message on these streams is one JSON object. The objects each
-stream carries are the types of `adroit-protocol`: session events, session
-requests and replies, file requests and replies, and the requests and events
-of the work. The vectors in `crates/protocol/tests/vectors/protocol.json` show
-one of each kind of session and file message, as they are written.
+On a terminal stream, the stream messages joined are the bytes of the terminal
+host's own protocol, cut anywhere. Every stream message on the others is one
+JSON object, of the types of `adroit-protocol`:
+
+- On `control`, the client's first message is a `hello` request naming the
+  versions it speaks, and the server answers `welcome` with the one both speak,
+  or `refused`, before anything else. Then the client sends requests and the
+  server sends events, the work's `snapshot` first and `patch` after.
+- On `session/<id>`, the client sends session requests and the server sends
+  session replies.
+- On `file`, the client sends file requests and the server sends file replies.
+
+The vectors in `crates/protocol/tests/vectors/protocol.json` show one of each
+kind of session and file message, as they are written.
 
 ## Pairing
 

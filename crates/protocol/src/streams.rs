@@ -6,13 +6,14 @@ use std::str::FromStr;
 /// A stream's name.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum StreamName {
-    /// Hello, versions, and the requests that are not about one session.
+    /// The work host's conversation: hello and versions, the client's
+    /// requests, and the server's events, the work's snapshot and patches
+    /// among them.
     Control,
-    /// The work as a snapshot, then numbered patches.
-    Workspace,
     /// A session's event log and the requests about it.
     Session(String),
-    /// A felis terminal's screens and keys.
+    /// One connection to the server's terminal host, as bytes, under a name
+    /// the client chooses.
     Terminal(String),
     /// The server's files.
     File,
@@ -26,7 +27,6 @@ impl fmt::Display for StreamName {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Control => f.write_str("control"),
-            Self::Workspace => f.write_str("workspace"),
             Self::Session(id) => write!(f, "session/{id}"),
             Self::Terminal(id) => write!(f, "terminal/{id}"),
             Self::File => f.write_str("file"),
@@ -46,7 +46,6 @@ impl FromStr for StreamName {
         match name.split_once('/') {
             None => match name {
                 "control" => Ok(Self::Control),
-                "workspace" => Ok(Self::Workspace),
                 "file" => Ok(Self::File),
                 _ => Err(UnknownStream(name.into())),
             },
@@ -65,7 +64,6 @@ mod tests {
     fn every_stream_name_reads_back_as_it_is_written() {
         for name in [
             StreamName::Control,
-            StreamName::Workspace,
             StreamName::Session("0a1b".into()),
             StreamName::Terminal("t-1".into()),
             StreamName::File,
@@ -79,6 +77,7 @@ mod tests {
         for name in [
             "",
             "controls",
+            "workspace",
             "session",
             "session/",
             "session/a/b",
