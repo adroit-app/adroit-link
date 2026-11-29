@@ -10,7 +10,6 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Weak};
 
 use tokio::sync::{Notify, mpsc};
-use tokio::task::JoinHandle;
 
 use crate::{Error, Fingerprint, MAX_PLAIN, Secure, WireRead, WireWrite};
 
@@ -384,8 +383,8 @@ impl Shared {
 pub struct Connection {
     shared: Arc<Shared>,
     incoming: mpsc::UnboundedReceiver<Stream>,
-    reader: JoinHandle<()>,
-    writer: JoinHandle<()>,
+    reader: crate::rt::Task,
+    writer: crate::rt::Task,
 }
 
 impl Connection {
@@ -414,7 +413,7 @@ impl Connection {
         });
         let writer = {
             let shared = Arc::downgrade(&shared);
-            tokio::spawn(async move {
+            crate::rt::spawn(async move {
                 while let Some(Outbound::Frame(frame)) = out_rx.recv().await {
                     if write.send(&frame.encode()).await.is_err() {
                         break;
@@ -428,7 +427,7 @@ impl Connection {
         };
         let reader = {
             let shared = Arc::downgrade(&shared);
-            tokio::spawn(async move {
+            crate::rt::spawn(async move {
                 let reason = loop {
                     let plain = match read.recv().await {
                         Ok(Some(plain)) => plain,
@@ -497,14 +496,13 @@ impl Drop for Connection {
         self.shared.close("the link was closed");
         self.reader.abort();
         let writer = self.writer.abort_handle();
-        match tokio::runtime::Handle::try_current() {
-            Ok(runtime) => {
-                runtime.spawn(async move {
-                    tokio::time::sleep(CLOSING).await;
-                    writer.abort();
-                });
-            }
-            Err(_) => writer.abort(),
+        if crate::rt::can_spawn() {
+            crate::rt::spawn(async move {
+                crate::rt::sleep(CLOSING).await;
+                writer.abort();
+            });
+        } else {
+            writer.abort();
         }
     }
 }

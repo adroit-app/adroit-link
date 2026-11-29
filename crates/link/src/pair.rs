@@ -8,17 +8,23 @@
 //! handshake toward each side cannot pair even with the right code.
 
 use std::fmt;
+#[cfg(feature = "native")]
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use hmac::{KeyInit, Mac};
 use spake2::{Ed25519Group, Password, Spake2};
+#[cfg(feature = "native")]
 use tokio::sync::oneshot;
+#[cfg(feature = "native")]
 use tokio::time::Instant;
 
-use crate::{Error, Fingerprint, Identity, Peers, Secure, Want, WireRead, WireWrite, initiate};
+#[cfg(feature = "native")]
+use crate::Peers;
+use crate::{Error, Fingerprint, Identity, Secure, Want, WireRead, WireWrite, initiate};
 
 /// Requests that may wait for the operator at once.
+#[cfg(feature = "native")]
 pub const MAX_WAITING: usize = 4;
 
 /// How long either side waits for a message once the operator has decided.
@@ -113,6 +119,7 @@ impl From<std::io::Error> for PairError {
     }
 }
 
+#[cfg(feature = "native")]
 /// A request waiting for the operator, as the operator sees it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
@@ -121,18 +128,22 @@ pub struct Request {
     pub client: Fingerprint,
 }
 
+#[cfg(feature = "native")]
 type Outcome = oneshot::Sender<Result<Fingerprint, PairError>>;
 
+#[cfg(feature = "native")]
 enum Decision {
     Try(PairingCode, Outcome),
     Reject,
 }
 
+#[cfg(feature = "native")]
 struct Waiting {
     request: Request,
     decide: Option<oneshot::Sender<Decision>>,
 }
 
+#[cfg(feature = "native")]
 #[derive(Default)]
 struct State {
     open_until: Option<Instant>,
@@ -140,12 +151,14 @@ struct State {
     next_id: u64,
 }
 
+#[cfg(feature = "native")]
 impl State {
     fn is_open(&self) -> bool {
         self.open_until.is_some_and(|until| Instant::now() < until)
     }
 }
 
+#[cfg(feature = "native")]
 /// A server's pairing requests and whether it accepts new ones.
 pub struct Pairing {
     server: Fingerprint,
@@ -153,6 +166,7 @@ pub struct Pairing {
     state: Mutex<State>,
 }
 
+#[cfg(feature = "native")]
 impl Pairing {
     pub fn new(server: Fingerprint, peers: Arc<dyn Peers>) -> Self {
         Self {
@@ -351,12 +365,14 @@ impl Pairing {
     }
 }
 
+#[cfg(feature = "native")]
 /// Takes a request off the list however its link ends.
 struct Leave<'a> {
     pairing: &'a Pairing,
     id: u64,
 }
 
+#[cfg(feature = "native")]
 impl Drop for Leave<'_> {
     fn drop(&mut self) {
         let mut state = self.pairing.state.lock().unwrap();
@@ -417,7 +433,7 @@ pub async fn pair<R: WireRead, W: WireWrite>(
         return Err(PairError::Mismatch);
     }
     send(&mut secure, CONFIRM, &keys.mac(Side::Client)).await?;
-    match tokio::time::timeout(STEP, recv(&mut secure)).await {
+    match crate::rt::timeout(STEP, recv(&mut secure)).await {
         Ok(Ok((DONE, _))) => Ok(server),
         Ok(Ok((REFUSED, _))) => Err(PairError::Mismatch),
         _ => Err(PairError::Unconfirmed(server)),
@@ -498,6 +514,7 @@ impl Confirmation {
     }
 }
 
+#[cfg(feature = "native")]
 async fn read_hello<R: WireRead, W>(
     secure: &mut Secure<R, W>,
 ) -> Result<(String, Vec<u8>), PairError> {
@@ -517,6 +534,7 @@ async fn read_hello<R: WireRead, W>(
     Ok((name.to_string(), rest[length..].to_vec()))
 }
 
+#[cfg(feature = "native")]
 async fn refuse<R, W: WireWrite>(secure: &mut Secure<R, W>) -> Result<(), PairError> {
     send(secure, REFUSED, &[]).await?;
     secure.write.close().await?;
@@ -543,5 +561,5 @@ async fn recv<R: WireRead, W>(secure: &mut Secure<R, W>) -> Result<(u8, Vec<u8>)
     Ok((tag, message))
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "native"))]
 mod tests;

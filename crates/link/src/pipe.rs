@@ -16,7 +16,7 @@ pub fn pipe(stream: Stream) -> DuplexStream {
     let (near, far) = tokio::io::duplex(CHUNK);
     let (mut far_read, mut far_write) = tokio::io::split(far);
     let (sender, mut receiver) = stream.split();
-    tokio::spawn(async move {
+    crate::rt::spawn(async move {
         let mut buffer = vec![0; CHUNK];
         loop {
             match far_read.read(&mut buffer).await {
@@ -30,7 +30,7 @@ pub fn pipe(stream: Stream) -> DuplexStream {
         }
         sender.finish();
     });
-    tokio::spawn(async move {
+    crate::rt::spawn(async move {
         while let Ok(Some(bytes)) = receiver.recv().await {
             if far_write.write_all(&bytes).await.is_err() {
                 return;

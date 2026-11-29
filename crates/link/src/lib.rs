@@ -10,12 +10,17 @@
 pub mod admit;
 mod error;
 mod key;
+#[cfg(feature = "native")]
 pub mod local;
 pub mod mux;
 pub mod noise;
 pub mod pair;
+#[cfg(feature = "native")]
 mod peers;
 pub mod pipe;
+pub mod rt;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
 pub mod wire;
 
 pub use admit::*;
@@ -24,6 +29,9 @@ pub use key::*;
 pub use mux::*;
 pub use noise::*;
 pub use pair::*;
+#[cfg(feature = "native")]
 pub use peers::*;
 pub use pipe::*;
+#[cfg(target_arch = "wasm32")]
+pub use web::*;
 pub use wire::*;

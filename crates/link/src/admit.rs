@@ -2,12 +2,12 @@
 //! the server says whether it knows the client's key, and a link it admits
 //! becomes a multiplexed connection.
 
+#[cfg(feature = "native")]
 use std::sync::Arc;
 
-use crate::{
-    Connection, Error, Fingerprint, Identity, PairError, Pairing, Peers, Role, Want, WireRead,
-    WireWrite, initiate, respond,
-};
+use crate::{Connection, Error, Fingerprint, Identity, Role, Want, WireRead, WireWrite, initiate};
+#[cfg(feature = "native")]
+use crate::{PairError, Pairing, Peers, respond};
 
 const WELCOME: u8 = 1;
 const REFUSED: u8 = 2;
@@ -23,6 +23,7 @@ pub enum Origin {
     Elsewhere,
 }
 
+#[cfg(feature = "native")]
 /// What [`Server::accept`] made of a link.
 pub enum Accepted {
     Link(Connection),
@@ -30,9 +31,11 @@ pub enum Accepted {
     Paired(Fingerprint),
 }
 
+#[cfg(feature = "native")]
 /// The name a client of the server's own user is recorded under.
 pub const SAME_USER: &str = "this machine";
 
+#[cfg(feature = "native")]
 /// A server's side of every link.
 pub struct Server {
     identity: Identity,
@@ -40,6 +43,7 @@ pub struct Server {
     pairing: Arc<Pairing>,
 }
 
+#[cfg(feature = "native")]
 impl Server {
     pub fn new(identity: Identity, peers: Arc<dyn Peers>) -> Self {
         let pairing = Arc::new(Pairing::new(identity.fingerprint(), peers.clone()));
@@ -96,7 +100,7 @@ pub async fn connect<R: WireRead, W: WireWrite>(
     server: Fingerprint,
 ) -> Result<Connection, Error> {
     let mut secure = initiate(read, write, identity, Some(server), Want::Link).await?;
-    let answer = tokio::time::timeout(crate::HANDSHAKE, secure.read.recv())
+    let answer = crate::rt::timeout(crate::HANDSHAKE, secure.read.recv())
         .await
         .map_err(|_| Error::Timeout)??
         .ok_or(Error::Closed)?;

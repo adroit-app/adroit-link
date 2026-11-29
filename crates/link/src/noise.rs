@@ -141,7 +141,7 @@ pub async fn initiate<R: WireRead, W: WireWrite>(
         write.send(&buffer[..length]).await?;
         Ok::<_, Error>((state, remote))
     };
-    let (state, remote) = tokio::time::timeout(HANDSHAKE, run)
+    let (state, remote) = crate::rt::timeout(HANDSHAKE, run)
         .await
         .map_err(|_| Error::Timeout)??;
     finish(read, write, state, remote)
@@ -173,7 +173,7 @@ pub async fn respond<R: WireRead, W: WireWrite>(
         let remote = remote(&state)?;
         Ok::<_, Error>((state, remote, want))
     };
-    let (state, remote, want) = tokio::time::timeout(HANDSHAKE, run)
+    let (state, remote, want) = crate::rt::timeout(HANDSHAKE, run)
         .await
         .map_err(|_| Error::Timeout)??;
     Ok((finish(read, write, state, remote)?, want))

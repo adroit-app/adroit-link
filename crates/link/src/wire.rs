@@ -5,9 +5,12 @@
 use std::future::Future;
 use std::io;
 
+#[cfg(feature = "native")]
 use futures_util::{SinkExt, StreamExt};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadHalf, WriteHalf};
+#[cfg(feature = "native")]
 use tokio_tungstenite::WebSocketStream;
+#[cfg(feature = "native")]
 use tokio_tungstenite::tungstenite::Message;
 
 /// The longest message Noise sends, and so the longest a transport carries.
@@ -69,14 +72,18 @@ impl<W: AsyncWrite + Unpin + Send + 'static> WireWrite for StreamWrite<W> {
     }
 }
 
+#[cfg(feature = "native")]
 type Ws<S> = WebSocketStream<S>;
 
+#[cfg(feature = "native")]
 /// Reads a WebSocket's binary messages.
 pub struct WebSocketRead<S>(futures_util::stream::SplitStream<Ws<S>>);
 
+#[cfg(feature = "native")]
 /// Writes a WebSocket's binary messages.
 pub struct WebSocketWrite<S>(futures_util::stream::SplitSink<Ws<S>, Message>);
 
+#[cfg(feature = "native")]
 /// The halves of a WebSocket whose handshake is done, as a link's transport.
 pub fn web_socket<S>(socket: Ws<S>) -> (WebSocketRead<S>, WebSocketWrite<S>)
 where
@@ -86,10 +93,12 @@ where
     (WebSocketRead(read), WebSocketWrite(write))
 }
 
+#[cfg(feature = "native")]
 fn ws_error(error: tokio_tungstenite::tungstenite::Error) -> io::Error {
     io::Error::other(error)
 }
 
+#[cfg(feature = "native")]
 impl<S: AsyncRead + AsyncWrite + Unpin + Send + 'static> WireRead for WebSocketRead<S> {
     async fn recv(&mut self) -> io::Result<Option<Vec<u8>>> {
         loop {
@@ -117,6 +126,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin + Send + 'static> WireRead for WebSocketR
     }
 }
 
+#[cfg(feature = "native")]
 impl<S: AsyncRead + AsyncWrite + Unpin + Send + 'static> WireWrite for WebSocketWrite<S> {
     async fn send(&mut self, message: &[u8]) -> io::Result<()> {
         self.0

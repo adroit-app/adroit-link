@@ -18,3 +18,6 @@ schemars.workspace = true
 shell-words.workspace = true
 thiserror.workspace = true
 uuid = { workspace = true, features = ["serde"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+uuid = { workspace = true, features = ["js"] }
