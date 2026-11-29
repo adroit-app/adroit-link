@@ -36,6 +36,9 @@ adroit-link = { git = "https://github.com/adroit-app/adroit-link", tag = "v0.1.0
 - `adroit-protocol`: what goes on the streams, from sessions as events to the
   server's files.
 - `adroit-model`: the data they describe.
+- `adroit-link-ffi`: the link for Swift, through UniFFI (`just swift` writes the bindings).
+
+The link, the protocol and the model also build for `wasm32-unknown-unknown` without the `native` feature, for a browser client, with the browser's WebSocket as the transport (`browser_web_socket`). Such a build sets `--cfg getrandom_backend="wasm_js"`, as `.cargo/config.toml` does here.
 
 The wire format is written out in [docs/spec/wire.md](docs/spec/wire.md), with
 fixed vectors to check another implementation against.

@@ -10,6 +10,7 @@ license = "MIT"
 repository = "https://github.com/adroit-app/adroit-link"
 
 [workspace.dependencies]
+adroit-link = { path = "crates/link", version = "0.0.0" }
 adroit-model = { path = "crates/model", version = "0.0.0" }
 
 schemars = { version = "1.2.3", features = ["uuid1"] }

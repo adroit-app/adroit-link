@@ -106,6 +106,20 @@ impl Identity {
         Ok(Self { private, public })
     }
 
+    /// The key made from its secret, as a platform's own key store kept it.
+    pub fn from_secret(secret: [u8; 32]) -> Self {
+        Self {
+            public: public_of(&secret),
+            private: secret,
+        }
+    }
+
+    /// The secret, for a platform's own key store to keep, such as the
+    /// Keychain; anyone holding it is this side of every link.
+    pub fn secret(&self) -> [u8; 32] {
+        self.private
+    }
+
     pub fn public(&self) -> &[u8; 32] {
         &self.public
     }
