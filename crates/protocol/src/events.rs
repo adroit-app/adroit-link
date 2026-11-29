@@ -101,6 +101,10 @@ pub enum EventKind {
         permission_mode: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         commands: Option<Vec<String>>,
+        /// The agent's own id for the conversation, which its TUI and a later
+        /// start resume.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        conversation: Option<String>,
     },
     /// What fits no common type, as the agent said it, so a client shows it
     /// rather than drops it.
@@ -238,6 +242,10 @@ pub enum SessionRequest {
         dir: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         model: Option<String>,
+        /// The agent's conversation to go on with; the one the session's meta
+        /// last named when none is given.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        resume: Option<String>,
     },
     /// Ends the session; its agent keeps its conversation.
     Stop {
@@ -263,6 +271,11 @@ pub enum SessionRequest {
         ask: String,
         reply: Reply,
     },
+    /// Stops the idle session's driver and asks for the command that opens
+    /// its conversation in the agent's own TUI; a start resumes it after.
+    Tui {
+        id: String,
+    },
 }
 
 /// What the server says on a session's stream.
@@ -281,6 +294,13 @@ pub enum SessionReply {
     Failed {
         id: String,
         error: String,
+    },
+    /// The command, run in `dir` in a terminal, that opens the session's
+    /// conversation in its agent's own TUI.
+    Tui {
+        id: String,
+        dir: String,
+        command: Vec<String>,
     },
 }
 

@@ -18,7 +18,7 @@
     { "seq": 16, "at": 1764374400015, "type": "plan", "source": "agent", "items": [ { "title": "Fix the fixture", "status": "in_progress" }, { "title": "Run the tests", "status": "pending" } ] },
     { "seq": 17, "at": 1764374400016, "type": "queued", "id": "q1", "delivery": "follow_up", "text": "Then push." },
     { "seq": 18, "at": 1764374400017, "type": "dequeued", "id": "q1" },
-    { "seq": 19, "at": 1764374400018, "type": "meta", "model": "gpt-5.5", "permission_mode": "on-request", "commands": ["/review"] },
+    { "seq": 19, "at": 1764374400018, "type": "meta", "model": "gpt-5.5", "permission_mode": "on-request", "commands": ["/review"], "conversation": "019a-thread" },
     { "seq": 20, "at": 1764374400019, "type": "other", "agent": "codex", "raw": { "method": "thread/compacted" } },
     { "seq": 21, "at": 1764374400020, "type": "turn_ended", "turn": "t1", "usage": { "input_tokens": 1200, "output_tokens": 340, "cache_read_tokens": 800, "cache_write_tokens": 0, "cost_usd": 0.02, "context_tokens": 48000, "context_limit": 200000 } },
     { "seq": 22, "at": 1764374400021, "type": "turn_interrupted", "turn": "t2" },
@@ -27,6 +27,8 @@
   "session_request": [
     { "op": "start", "id": "r0", "agent": "codex", "dir": "/work" },
     { "op": "start", "id": "r0b", "agent": "codex", "dir": "/work", "model": "gpt-5.5" },
+    { "op": "start", "id": "r0c", "agent": "claude", "dir": "/work", "resume": "5f1c-session" },
+    { "op": "tui", "id": "r7" },
     { "op": "subscribe", "from": 1 },
     { "op": "prompt", "id": "r1", "text": "Fix the tests." },
     { "op": "prompt", "id": "r2", "text": "Also the docs.", "delivery": "steer" },
@@ -39,7 +41,8 @@
     { "op": "event", "seq": 1, "at": 1764374400000, "type": "turn_started", "turn": "t1" },
     { "op": "truncated", "first": 100 },
     { "op": "done", "id": "r1" },
-    { "op": "failed", "id": "r2", "error": "the session ended" }
+    { "op": "failed", "id": "r2", "error": "the session ended" },
+    { "op": "tui", "id": "r7", "dir": "/work", "command": ["claude", "--resume", "5f1c-session"] }
   ],
   "file_request": [
     { "op": "stat", "id": "f1", "path": "/work/src/lib.rs" },

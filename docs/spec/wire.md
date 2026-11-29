@@ -124,6 +124,10 @@ Every stream message on the others is one JSON object, of the types of
 - On `session/<id>`, the client sends session requests and the server sends
   session replies. A client starts a session by opening its stream and asking
   `start` there; asking it of a session that runs already starts nothing.
+  While the session is idle, `tui` stops its driver and is answered with the
+  command, and the folder to run it in, that opens the conversation in the
+  agent's own TUI; a `start` afterwards resumes the conversation the session's
+  meta last named, under the driver again.
 - On `file`, the client sends file requests and the server sends file replies.
 
 The vectors in `crates/protocol/tests/vectors/protocol.json` show one of each
