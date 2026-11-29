@@ -291,6 +291,11 @@ pub enum SessionReply {
     Truncated {
         first: u64,
     },
+    /// Every event the log held when the subscription began has been sent,
+    /// up to `last` (0 for none); what follows arrives as it happens.
+    CaughtUp {
+        last: u64,
+    },
     Done {
         id: String,
     },

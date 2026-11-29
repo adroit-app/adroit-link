@@ -41,6 +41,7 @@
   "session_reply": [
     { "op": "event", "seq": 1, "at": 1764374400000, "type": "turn_started", "turn": "t1" },
     { "op": "truncated", "first": 100 },
+    { "op": "caught_up", "last": 42 },
     { "op": "done", "id": "r1" },
     { "op": "failed", "id": "r2", "error": "the session ended" },
     { "op": "tui", "id": "r7", "dir": "/work", "command": ["claude", "--resume", "5f1c-session"] }

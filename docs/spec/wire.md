@@ -129,6 +129,9 @@ Every stream message on the others is one JSON object, of the types of
   command, and the folder to run it in, that opens the conversation in the
   agent's own TUI; a `start` afterwards resumes the conversation the session's
   meta last named, under the driver again.
+  A `subscribe` is answered with the logged events from where it asks, then
+  `caught_up` naming the last of them, then each event as it happens; a
+  client that only wants what is logged stops reading at `caught_up`.
 - On `sessions`, the client sends nothing and the server sends the list of
   the sessions it drives first, then each session that starts or changes how
   it stands.
