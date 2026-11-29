@@ -249,6 +249,11 @@ pub enum SessionRequest {
         /// What the session is called; kept from the last start without one.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         name: Option<String>,
+        /// The agent's own permission mode, in its own words, such as Claude
+        /// Code's `default` or `acceptEdits`, in place of the one the user's
+        /// settings give; refused for an agent that takes none.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        permission_mode: Option<String>,
     },
     /// Ends the session; its agent keeps its conversation.
     Stop {

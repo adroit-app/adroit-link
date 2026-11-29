@@ -125,6 +125,8 @@ Every stream message on the others is one JSON object, of the types of
 - On `session/<id>`, the client sends session requests and the server sends
   session replies. A client starts a session by opening its stream and asking
   `start` there; asking it of a session that runs already starts nothing.
+  A `start` may name the agent's own permission mode, which takes the place
+  of the one the user's settings for the agent give; Claude Code takes one.
   While the session is idle, `tui` stops its driver and is answered with the
   command, and the folder to run it in, that opens the conversation in the
   agent's own TUI; a `start` afterwards resumes the conversation the session's

@@ -29,6 +29,7 @@
     { "op": "start", "id": "r0b", "agent": "codex", "dir": "/work", "model": "gpt-5.5" },
     { "op": "start", "id": "r0c", "agent": "claude", "dir": "/work", "resume": "5f1c-session" },
     { "op": "start", "id": "r0d", "agent": "pi", "dir": "/work", "name": "fix the fixture" },
+    { "op": "start", "id": "r0e", "agent": "claude", "dir": "/work", "permission_mode": "default" },
     { "op": "tui", "id": "r7" },
     { "op": "subscribe", "from": 1 },
     { "op": "prompt", "id": "r1", "text": "Fix the tests." },
