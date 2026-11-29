@@ -46,3 +46,11 @@ web-sys = { version = "0.3.107", features = ["BinaryType", "MessageEvent", "WebS
 [dev-dependencies]
 tempfile.workspace = true
 tokio.workspace = true
+
+[[test]]
+name = "transports"
+required-features = ["native"]
+
+[[test]]
+name = "conformance"
+required-features = ["native"]

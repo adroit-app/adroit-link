@@ -351,3 +351,17 @@ async fn streams_reset_before_they_are_accepted_still_count_toward_the_limit() {
         }
     );
 }
+
+#[tokio::test]
+async fn a_connection_dropped_off_the_runtime_still_sends_what_was_queued() {
+    let (client, mut server) = linked().await;
+    let ours = client.open("control").unwrap();
+    ours.send(b"last words").await.unwrap();
+    ours.finish();
+    drop(ours);
+    // As a Swift thread lets go of the last reference to a link.
+    std::thread::spawn(move || drop(client)).join().unwrap();
+    let mut theirs = soon(server.accept()).await.unwrap();
+    assert_eq!(soon(theirs.recv()).await.unwrap().unwrap(), b"last words");
+    assert_eq!(soon(theirs.recv()).await.unwrap(), None);
+}

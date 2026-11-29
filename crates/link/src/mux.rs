@@ -385,6 +385,7 @@ pub struct Connection {
     incoming: mpsc::UnboundedReceiver<Stream>,
     reader: crate::rt::Task,
     writer: crate::rt::Task,
+    runtime: crate::rt::Runtime,
 }
 
 impl Connection {
@@ -452,6 +453,7 @@ impl Connection {
             incoming: incoming_rx,
             reader,
             writer,
+            runtime: crate::rt::Runtime::current(),
         }
     }
 
@@ -496,14 +498,12 @@ impl Drop for Connection {
         self.shared.close("the link was closed");
         self.reader.abort();
         let writer = self.writer.abort_handle();
-        if crate::rt::can_spawn() {
-            crate::rt::spawn(async move {
-                crate::rt::sleep(CLOSING).await;
-                writer.abort();
-            });
-        } else {
+        // On the runtime the connection was made on, not the dropping
+        // thread's: a binding's last reference may go on a thread with none.
+        self.runtime.spawn(async move {
+            crate::rt::sleep(CLOSING).await;
             writer.abort();
-        }
+        });
     }
 }
 

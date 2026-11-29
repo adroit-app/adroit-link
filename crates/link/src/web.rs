@@ -30,21 +30,19 @@ pub async fn browser_web_socket(url: &str) -> io::Result<(BrowserRead, BrowserWr
     let on_message = {
         let received = received.clone();
         Closure::<dyn FnMut(MessageEvent)>::new(move |event: MessageEvent| {
-            if let Ok(buffer) = event.data().dyn_into::<js_sys::ArrayBuffer>() {
-                let bytes = js_sys::Uint8Array::new(&buffer).to_vec();
-                let too_long = bytes.len() > MAX_WIRE;
-                let mut received = received.borrow_mut();
-                // A text message, or one too long, breaks the link.
-                match received.as_ref() {
-                    Some(sender) if !too_long => {
-                        let _ = sender.send(bytes);
-                    }
-                    _ => {
-                        received.take();
-                    }
+            let mut received = received.borrow_mut();
+            // A text message, or one too long, breaks the link; one too long
+            // is measured before it is copied, so it costs no memory here.
+            match (
+                event.data().dyn_into::<js_sys::ArrayBuffer>(),
+                received.as_ref(),
+            ) {
+                (Ok(buffer), Some(sender)) if buffer.byte_length() as usize <= MAX_WIRE => {
+                    let _ = sender.send(js_sys::Uint8Array::new(&buffer).to_vec());
                 }
-            } else {
-                received.borrow_mut().take();
+                _ => {
+                    received.take();
+                }
             }
         })
     };
@@ -69,6 +67,12 @@ pub async fn browser_web_socket(url: &str) -> io::Result<(BrowserRead, BrowserWr
     socket.set_onopen(Some(on_open.as_ref().unchecked_ref()));
     socket.set_onclose(Some(on_end.as_ref().unchecked_ref()));
     socket.set_onerror(Some(on_end.as_ref().unchecked_ref()));
+    // From here the socket closes however this ends, given up while opening
+    // included.
+    let socket = Socket {
+        socket,
+        _callbacks: (on_message, on_open, on_end),
+    };
 
     if !open.await.unwrap_or(false) {
         return Err(io::Error::other(format!("{url} did not open")));
@@ -76,21 +80,37 @@ pub async fn browser_web_socket(url: &str) -> io::Result<(BrowserRead, BrowserWr
 
     let (sending, mut to_send) = mpsc::unbounded_channel::<Option<Vec<u8>>>();
     wasm_bindgen_futures::spawn_local(async move {
-        // The callbacks live as long as the socket does.
-        let _callbacks = (on_message, on_open, on_end);
-        while let Some(message) = to_send.recv().await {
-            match message {
-                Some(bytes) => {
-                    if socket.send_with_u8_array(&bytes).is_err() {
-                        break;
-                    }
-                }
-                None => break,
+        while let Some(Some(bytes)) = to_send.recv().await {
+            if socket.socket.send_with_u8_array(&bytes).is_err() {
+                break;
             }
         }
-        let _ = socket.close();
+        drop(socket);
     });
     Ok((BrowserRead(read), BrowserWrite(sending)))
+}
+
+type Callbacks = (
+    Closure<dyn FnMut(MessageEvent)>,
+    Closure<dyn FnMut()>,
+    Closure<dyn FnMut()>,
+);
+
+/// A WebSocket with the callbacks it calls, which are let go of only once
+/// the socket can call them no more.
+struct Socket {
+    socket: WebSocket,
+    _callbacks: Callbacks,
+}
+
+impl Drop for Socket {
+    fn drop(&mut self) {
+        self.socket.set_onmessage(None);
+        self.socket.set_onopen(None);
+        self.socket.set_onclose(None);
+        self.socket.set_onerror(None);
+        let _ = self.socket.close();
+    }
 }
 
 impl WireRead for BrowserRead {

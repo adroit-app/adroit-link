@@ -38,16 +38,37 @@ pub fn spawn(future: impl Future<Output = ()> + 'static) -> Task {
     Task(handle)
 }
 
-/// Whether a task can be spawned from here: always in the browser, and on
-/// native builds only inside a tokio runtime.
-pub fn can_spawn() -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        tokio::runtime::Handle::try_current().is_ok()
+/// The runtime a task was started on, to start more on later from any
+/// thread, as a value dropped on a thread of its own must.
+#[derive(Clone)]
+pub struct Runtime(#[cfg(not(target_arch = "wasm32"))] tokio::runtime::Handle);
+
+impl Runtime {
+    /// The runtime this is called on; on native builds, a tokio runtime must
+    /// be running here.
+    pub fn current() -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            Self(tokio::runtime::Handle::current())
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            Self()
+        }
     }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn spawn(&self, future: impl Future<Output = ()> + Send + 'static) -> Task {
+        let (handle, registration) = AbortHandle::new_pair();
+        self.0.spawn(async move {
+            let _ = Abortable::new(future, registration).await;
+        });
+        Task(handle)
+    }
+
     #[cfg(target_arch = "wasm32")]
-    {
-        true
+    pub fn spawn(&self, future: impl Future<Output = ()> + 'static) -> Task {
+        spawn(future)
     }
 }
 

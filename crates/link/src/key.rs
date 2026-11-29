@@ -2,7 +2,9 @@
 //! side knows it by.
 
 use std::fmt;
+#[cfg(feature = "native")]
 use std::io::{Read, Write};
+#[cfg(feature = "native")]
 use std::path::Path;
 
 use sha2::{Digest, Sha256};
@@ -83,6 +85,7 @@ impl Identity {
         }
     }
 
+    #[cfg(feature = "native")]
     /// The key kept at `path`, made and written there, readable by this user
     /// alone, when there is none yet.
     pub fn load_or_create(path: impl AsRef<Path>) -> Result<Self, Error> {
@@ -100,6 +103,7 @@ impl Identity {
         }
     }
 
+    #[cfg(feature = "native")]
     fn from_private(private: Vec<u8>) -> Result<Self, Error> {
         let private: [u8; 32] = private.try_into().map_err(|_| Error::Key)?;
         let public = public_of(&private);
@@ -137,6 +141,7 @@ fn public_of(private: &[u8; 32]) -> [u8; 32] {
     x25519_dalek::PublicKey::from(&x25519_dalek::StaticSecret::from(*private)).to_bytes()
 }
 
+#[cfg(feature = "native")]
 fn read_private(path: &Path) -> Result<Option<Vec<u8>>, Error> {
     let mut file = match std::fs::File::open(path) {
         Ok(file) => file,
@@ -157,6 +162,7 @@ fn read_private(path: &Path) -> Result<Option<Vec<u8>>, Error> {
     Ok(Some(bytes))
 }
 
+#[cfg(feature = "native")]
 fn write_private(path: &Path, bytes: &[u8]) -> Result<(), Error> {
     if let Some(parent) = path.parent() {
         private_dir(parent)?;
@@ -179,6 +185,7 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<(), Error> {
     }
 }
 
+#[cfg(feature = "native")]
 /// Makes `dir` and its missing parents, the ones made readable by this user
 /// alone.
 pub(crate) fn private_dir(dir: &Path) -> std::io::Result<()> {
@@ -192,7 +199,7 @@ pub(crate) fn private_dir(dir: &Path) -> std::io::Result<()> {
     builder.create(dir)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "native"))]
 mod tests {
     use super::*;
 
