@@ -11,6 +11,8 @@ pub enum StreamName {
     Control,
     /// A session's event log and the requests about it.
     Session(String),
+    /// The sessions the server drives, then each change to them.
+    Sessions,
     /// One connection to the server's terminal host, as bytes, under a name
     /// the client chooses.
     Terminal(String),
@@ -27,6 +29,7 @@ impl fmt::Display for StreamName {
         match self {
             Self::Control => f.write_str("control"),
             Self::Session(id) => write!(f, "session/{id}"),
+            Self::Sessions => f.write_str("sessions"),
             Self::Terminal(id) => write!(f, "terminal/{id}"),
             Self::File => f.write_str("file"),
         }
@@ -46,6 +49,7 @@ impl FromStr for StreamName {
             None => match name {
                 "control" => Ok(Self::Control),
                 "file" => Ok(Self::File),
+                "sessions" => Ok(Self::Sessions),
                 _ => Err(UnknownStream(name.into())),
             },
             Some(("session", rest)) => Ok(Self::Session(id(rest)?)),
@@ -64,6 +68,7 @@ mod tests {
         for name in [
             StreamName::Control,
             StreamName::Session("0a1b".into()),
+            StreamName::Sessions,
             StreamName::Terminal("t-1".into()),
             StreamName::File,
         ] {

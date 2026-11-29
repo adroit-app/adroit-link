@@ -101,6 +101,7 @@ stream id as a 32-bit integer, and a body.
 | --- | --- |
 | `control` | the work host's conversation: the client's requests and the server's events, the work's snapshot and patches among them |
 | `session/<id>` | a session's event log, and the requests about it |
+| `sessions` | the sessions the server drives, then each change to them |
 | `terminal/<id>` | one connection to the server's terminal host, as bytes |
 | `file` | the server's files |
 
@@ -128,6 +129,9 @@ Every stream message on the others is one JSON object, of the types of
   command, and the folder to run it in, that opens the conversation in the
   agent's own TUI; a `start` afterwards resumes the conversation the session's
   meta last named, under the driver again.
+- On `sessions`, the client sends nothing and the server sends the list of
+  the sessions it drives first, then each session that starts or changes how
+  it stands.
 - On `file`, the client sends file requests and the server sends file replies.
 
 The vectors in `crates/protocol/tests/vectors/protocol.json` show one of each

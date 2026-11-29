@@ -2,7 +2,9 @@
 //! points other implementations at, read as this implementation's types and
 //! written back exactly as they are kept.
 
-use adroit_protocol::{FileReply, FileRequest, SessionEvent, SessionReply, SessionRequest};
+use adroit_protocol::{
+    FileReply, FileRequest, SessionEvent, SessionReply, SessionRequest, SessionsReply,
+};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -45,4 +47,9 @@ fn every_file_request_reads_and_writes_back() {
 #[test]
 fn every_file_reply_reads_and_writes_back() {
     each_reads_and_writes_back::<FileReply>("file_reply");
+}
+
+#[test]
+fn every_sessions_reply_reads_and_writes_back() {
+    each_reads_and_writes_back::<SessionsReply>("sessions_reply");
 }

@@ -28,6 +28,7 @@
     { "op": "start", "id": "r0", "agent": "codex", "dir": "/work" },
     { "op": "start", "id": "r0b", "agent": "codex", "dir": "/work", "model": "gpt-5.5" },
     { "op": "start", "id": "r0c", "agent": "claude", "dir": "/work", "resume": "5f1c-session" },
+    { "op": "start", "id": "r0d", "agent": "pi", "dir": "/work", "name": "fix the fixture" },
     { "op": "tui", "id": "r7" },
     { "op": "subscribe", "from": 1 },
     { "op": "prompt", "id": "r1", "text": "Fix the tests." },
@@ -43,6 +44,10 @@
     { "op": "done", "id": "r1" },
     { "op": "failed", "id": "r2", "error": "the session ended" },
     { "op": "tui", "id": "r7", "dir": "/work", "command": ["claude", "--resume", "5f1c-session"] }
+  ],
+  "sessions_reply": [
+    { "op": "listed", "sessions": [ { "id": "s1", "agent": "codex", "dir": "/work", "name": "fix the fixture", "conversation": "019a-thread", "running": true, "working": false, "waiting": true, "last": 42 } ] },
+    { "op": "changed", "session": { "id": "s2", "agent": "claude", "dir": "/work/b", "running": false, "working": false, "waiting": false, "last": 0 } }
   ],
   "file_request": [
     { "op": "stat", "id": "f1", "path": "/work/src/lib.rs" },

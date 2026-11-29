@@ -246,6 +246,9 @@ pub enum SessionRequest {
         /// last named when none is given.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         resume: Option<String>,
+        /// What the session is called; kept from the last start without one.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
     },
     /// Ends the session; its agent keeps its conversation.
     Stop {
@@ -302,6 +305,37 @@ pub enum SessionReply {
         dir: String,
         command: Vec<String>,
     },
+}
+
+/// A session the server drives, as the sessions stream lists it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SessionSummary {
+    pub id: String,
+    pub agent: String,
+    pub dir: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conversation: Option<String>,
+    /// Its driver runs; a session whose driver ended is listed until the
+    /// server forgets it, and a start brings it back.
+    pub running: bool,
+    /// A turn is in flight.
+    pub working: bool,
+    /// An ask is open.
+    pub waiting: bool,
+    /// The number of its last event.
+    pub last: u64,
+}
+
+/// What the server says on the sessions stream.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+pub enum SessionsReply {
+    /// Every session, first.
+    Listed { sessions: Vec<SessionSummary> },
+    /// One session started, or changed how it stands.
+    Changed { session: SessionSummary },
 }
 
 /// A session as its events leave it.
