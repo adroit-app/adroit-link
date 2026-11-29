@@ -7,6 +7,7 @@ mod ask;
 mod codec;
 mod config;
 mod console;
+pub mod conversation;
 mod details;
 mod drafts;
 mod events;

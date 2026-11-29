@@ -6,9 +6,8 @@ use std::str::FromStr;
 /// A stream's name.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum StreamName {
-    /// The work host's conversation: hello and versions, the client's
-    /// requests, and the server's events, the work's snapshot and patches
-    /// among them.
+    /// The work host's conversation as its socket carries it, as bytes:
+    /// newline-delimited JSON, the server's hello first.
     Control,
     /// A session's event log and the requests about it.
     Session(String),

@@ -108,14 +108,18 @@ that does not know a name resets the stream.
 
 ### Messages on a stream
 
-On a terminal stream, the stream messages joined are the bytes of the terminal
-host's own protocol, cut anywhere. Every stream message on the others is one
-JSON object, of the types of `adroit-protocol`:
+On `control` and on a terminal stream, the stream messages joined are bytes,
+cut anywhere:
 
-- On `control`, the client's first message is a `hello` request naming the
-  versions it speaks, and the server answers `welcome` with the one both speak,
-  or `refused`, before anything else. Then the client sends requests and the
-  server sends events, the work's `snapshot` first and `patch` after.
+- `control` carries the work host's conversation as its socket carries it:
+  newline-delimited JSON of the types of `adroit-protocol`, the server's hello
+  first, then the client's requests and the server's events, the work's
+  `snapshot` first and `patch` after.
+- A terminal stream carries the terminal host's own protocol.
+
+Every stream message on the others is one JSON object, of the types of
+`adroit-protocol`:
+
 - On `session/<id>`, the client sends session requests and the server sends
   session replies.
 - On `file`, the client sends file requests and the server sends file replies.
