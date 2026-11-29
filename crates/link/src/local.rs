@@ -13,6 +13,10 @@ use crate::{Error, Fingerprint, Identity};
 /// The file in a server's state folder that names its key.
 pub const SERVER_FILE: &str = "server.json";
 
+/// The socket in a server's state folder that its clients on this machine
+/// link through.
+pub const SOCKET_FILE: &str = "link.sock";
+
 #[derive(Serialize, Deserialize)]
 struct ServerFile {
     fingerprint: Fingerprint,

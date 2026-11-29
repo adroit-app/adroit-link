@@ -229,6 +229,20 @@ pub enum Delivery {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum SessionRequest {
+    /// Starts the session the stream is named for, its agent driven through
+    /// the agent's own protocol, in `dir` on the server. A session that runs
+    /// already is left as it is, so a resend after a lost answer starts none.
+    Start {
+        id: String,
+        agent: String,
+        dir: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        model: Option<String>,
+    },
+    /// Ends the session; its agent keeps its conversation.
+    Stop {
+        id: String,
+    },
     /// The log from `from` on, then each event as it happens.
     Subscribe {
         from: u64,

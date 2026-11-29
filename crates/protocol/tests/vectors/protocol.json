@@ -25,12 +25,15 @@
     { "seq": 23, "at": 1764374400022, "type": "turn_failed", "turn": "t3", "error": "rate limited" }
   ],
   "session_request": [
+    { "op": "start", "id": "r0", "agent": "codex", "dir": "/work" },
+    { "op": "start", "id": "r0b", "agent": "codex", "dir": "/work", "model": "gpt-5.5" },
     { "op": "subscribe", "from": 1 },
     { "op": "prompt", "id": "r1", "text": "Fix the tests." },
     { "op": "prompt", "id": "r2", "text": "Also the docs.", "delivery": "steer" },
     { "op": "interrupt", "id": "r3" },
     { "op": "answer", "id": "r4", "ask": "a1", "reply": { "reply": "deny", "reason": "not now" } },
-    { "op": "answer", "id": "r5", "ask": "a3", "reply": { "reply": "text", "text": "fix: refresh the fixture" } }
+    { "op": "answer", "id": "r5", "ask": "a3", "reply": { "reply": "text", "text": "fix: refresh the fixture" } },
+    { "op": "stop", "id": "r6" }
   ],
   "session_reply": [
     { "op": "event", "seq": 1, "at": 1764374400000, "type": "turn_started", "turn": "t1" },

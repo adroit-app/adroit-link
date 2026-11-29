@@ -54,7 +54,8 @@ A server admits a client whose key has paired. On its own machine it also
 admits a client of its own user, which it learns from its socket's peer
 credentials, and records that client's key with no pairing. A client on the
 same machine finds the server's fingerprint in `server.json`, in a state folder
-that only the server's user can read: `{"fingerprint":"<64 hex digits>"}`.
+that only the server's user can read: `{"fingerprint":"<64 hex digits>"}`, and
+links through the socket `link.sock` beside it.
 
 ## Streams
 
@@ -121,7 +122,8 @@ Every stream message on the others is one JSON object, of the types of
 `adroit-protocol`:
 
 - On `session/<id>`, the client sends session requests and the server sends
-  session replies.
+  session replies. A client starts a session by opening its stream and asking
+  `start` there; asking it of a session that runs already starts nothing.
 - On `file`, the client sends file requests and the server sends file replies.
 
 The vectors in `crates/protocol/tests/vectors/protocol.json` show one of each
