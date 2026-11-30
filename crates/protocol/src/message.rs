@@ -1,8 +1,6 @@
-use std::collections::BTreeMap;
-
 use std::path::PathBuf;
 
-use adroit_model::{Agent, Process, Session, TerminalSession};
+use adroit_model::{Agent, TerminalSession};
 use serde::{Deserialize, Serialize};
 
 use crate::{Answer, Ask, Sight, Typing, Version, WorkPatch, WorkSnapshot};
@@ -22,21 +20,6 @@ pub enum Request {
     /// List the sessions again now, asking git afresh of every directory
     /// they run in, as after the window started, ended or renamed one.
     Relist,
-    /// When the user last typed into each session the window shows, in
-    /// milliseconds since the epoch, by the session's terminal.
-    Typed {
-        #[serde(with = "crate::wire::wide_keys")]
-        inputs: BTreeMap<u128, u64>,
-        /// How many milliseconds ago the user sent what they wrote to each
-        /// session they did since the window last said so: how long ago, as
-        /// its clock may not be the host's.
-        #[serde(
-            default,
-            skip_serializing_if = "BTreeMap::is_empty",
-            with = "crate::wire::wide_keys"
-        )]
-        entered: BTreeMap<u128, u64>,
-    },
     /// The window started `terminal`, which the next list holds too.
     TerminalOpened {
         #[serde(with = "crate::wire::terminal")]
@@ -47,24 +30,6 @@ pub enum Request {
         #[serde(with = "crate::wire::wide")]
         id: u128,
     },
-    /// End `session`; its agent keeps its conversation.
-    Stop { session: Box<Session> },
-    /// Kill `process`, which runs in `session`.
-    Kill {
-        session: Box<Session>,
-        process: Process,
-    },
-    /// Name the session `id`, called `was` until now, `name`, and tell its
-    /// `agent` so too.
-    Rename {
-        id: String,
-        name: String,
-        was: String,
-        agent: Agent,
-    },
-    /// Let the agent of the session `id` name it again, keeping the name it
-    /// has until then.
-    HandBackName { id: String },
     /// Let the session `id` take up, or no longer, the work the session with
     /// the code `from` asks of it.
     TakeRequests {
@@ -80,20 +45,9 @@ pub enum Request {
     },
     /// The user passes on nothing of what is proposed as `id`.
     DeclineRelay { id: adroit_model::MessageId },
-    /// The screen of the session `session`, whose prompt goes to `agent`,
-    /// was drawn anew in the window's console.
-    Redrawn { session: String, agent: Agent },
     /// Ask again for the commands `/` offers where the window has in sight,
     /// if those held are old, as a `/` typed asks.
     CommandsWanted,
-    /// Compose how `text`, with `images` attached, is typed into a session of
-    /// `agent`, for the request numbered `asked`.
-    Compose {
-        asked: u64,
-        agent: Agent,
-        text: String,
-        images: Vec<PathBuf>,
-    },
     /// Read the prompts `agent` kept as sent in `project`, in the login whose
     /// folder is `home`, none for the agent's own environment,
     /// for the request numbered `asked`.

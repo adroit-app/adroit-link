@@ -133,13 +133,6 @@ impl Session {
     }
 }
 
-/// A conversation Claude Code lists as held by a process running now.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Running {
-    pub session_id: String,
-    pub pid: u32,
-}
-
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum State {
     Waiting(Wait),
@@ -212,36 +205,6 @@ impl std::fmt::Display for Wait {
     }
 }
 
-#[derive(Debug, thiserror::Error)]
-#[error("cannot read the session list: {0}")]
-pub struct ParseError(#[from] serde_json::Error);
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Raw {
-    session_id: String,
-    #[serde(default)]
-    pid: Option<u32>,
-    #[serde(default)]
-    kind: Option<String>,
-}
-
-/// The conversations running in a terminal of their own, adroit's sessions
-/// among them, from the output of `claude agents --json`.
-pub fn parse_agents(json: &str) -> Result<Vec<Running>, ParseError> {
-    let raws: Vec<Raw> = serde_json::from_str(json)?;
-    Ok(raws
-        .into_iter()
-        .filter(|r| r.kind.as_deref() == Some("interactive"))
-        .filter_map(|raw| {
-            Some(Running {
-                session_id: raw.session_id,
-                pid: raw.pid?,
-            })
-        })
-        .collect())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -260,10 +223,6 @@ mod tests {
         );
     }
 
-    fn one(json: &str) -> Running {
-        parse_agents(json).unwrap().remove(0)
-    }
-
     #[test]
     fn switching_the_agent_goes_through_every_one_and_round_again() {
         let mut seen = vec![Agent::Claude];
@@ -280,29 +239,6 @@ mod tests {
             assert_eq!(agent.next().prev(), agent);
         }
         assert_eq!(Agent::Claude.prev(), Agent::ALL[Agent::ALL.len() - 1]);
-    }
-
-    #[test]
-    fn a_running_conversation_is_read_from_claude_s_listing_with_its_process() {
-        let s = one(r#"[{"pid":1,"cwd":"/r","kind":"interactive","startedAt":5,
-            "sessionId":"abc","name":"r-6a","status":"idle"}]"#);
-        assert_eq!(
-            s,
-            Running {
-                session_id: "abc".into(),
-                pid: 1
-            }
-        );
-    }
-
-    #[test]
-    fn claude_s_background_sessions_and_those_without_a_process_are_not_listed() {
-        let json = r#"[
-            {"id":"j","cwd":"/r","kind":"background","sessionId":"a","state":"done"},
-            {"pid":7,"id":"k","cwd":"/r","kind":"background","sessionId":"b","status":"idle"},
-            {"cwd":"/r","kind":"interactive","sessionId":"c","status":"idle"}
-        ]"#;
-        assert!(parse_agents(json).unwrap().is_empty());
     }
 
     #[test]
@@ -340,10 +276,5 @@ mod tests {
     #[test]
     fn a_session_whose_turn_ended_with_work_running_behind_it_is_in_the_background() {
         assert_eq!(State::Background.word(), "background");
-    }
-
-    #[test]
-    fn malformed_output_is_an_error() {
-        assert!(parse_agents("not json").is_err());
     }
 }

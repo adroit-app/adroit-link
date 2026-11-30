@@ -36,13 +36,12 @@ mod tests {
 
     use crate::testing::{listed, patch, snapshot};
     use crate::{
-        AgentFacts, AgentsWork, Change, Colours, CommandsRead, CommandsSight, Composed,
-        ConfigChange, ConfigFile, ConfigWork, Configured, ConsoleChange, ConsoleWork,
-        ConversationRead, DetailsChange, DetailsWork, Dialog, Event, FileText, HistoryRead, Offers,
-        PastChange, PastSight, PastWork, PickChange, PickSight, PickWork, PlaceChange, PlaceRead,
-        PlaceWork, PromptChange, PromptWork, RepositoryRead, RepositorySight, Request, Seq,
-        SessionRead, Sight, SystemUsage, ThemeKind, ThemeListed, ThemeRead, Told, TreeChange,
-        TreeSight, Typing, Version, WorkSnapshot,
+        AgentFacts, AgentsWork, Change, Colours, CommandsRead, CommandsSight, ConfigChange,
+        ConfigFile, ConfigWork, Configured, ConversationRead, DetailsChange, DetailsWork, Event,
+        FileText, HistoryRead, Offers, PastChange, PastSight, PastWork, PickChange, PickSight,
+        PickWork, PlaceChange, PlaceRead, PlaceWork, PromptChange, PromptWork, RepositoryRead,
+        RepositorySight, Request, Seq, SessionRead, Sight, SystemUsage, ThemeKind, ThemeListed,
+        ThemeRead, Told, TreeChange, TreeSight, Typing, Version, WorkSnapshot,
     };
 
     fn round_trips<T>(message: T)
@@ -107,10 +106,6 @@ mod tests {
         round_trips(Request::Call {
             name: "作業".into(),
         });
-        round_trips(Request::Typed {
-            inputs: BTreeMap::from([(u128::MAX, 1_700_000_000_000)]),
-            entered: BTreeMap::from([(u128::MAX, 20)]),
-        });
         round_trips(Request::TerminalOpened {
             terminal: shell(u128::MAX - 1, "/w"),
         });
@@ -174,28 +169,6 @@ mod tests {
             project: "/w".into(),
         });
         round_trips(Request::CommandsWanted);
-        round_trips(Request::Redrawn {
-            session: "0a".into(),
-            agent: adroit_model::Agent::Codex,
-        });
-        let session = Box::new(session("0a").name("fix").build());
-        round_trips(Request::Stop {
-            session: session.clone(),
-        });
-        round_trips(Request::Kill {
-            session,
-            process: adroit_model::Process {
-                pid: 7,
-                ..Default::default()
-            },
-        });
-        round_trips(Request::Rename {
-            id: "0a".into(),
-            name: "fixer".into(),
-            was: "fix".into(),
-            agent: adroit_model::Agent::Claude,
-        });
-        round_trips(Request::HandBackName { id: "0a".into() });
         round_trips(Request::TakeRequests {
             id: "0a".into(),
             from: "k7f3".parse().unwrap(),
@@ -207,12 +180,6 @@ mod tests {
             to: vec!["k7f3".parse().unwrap()],
         });
         round_trips(Request::DeclineRelay { id });
-        round_trips(Request::Compose {
-            asked: 4,
-            agent: adroit_model::Agent::Codex,
-            text: "look".into(),
-            images: vec!["/p/shot.png".into()],
-        });
     }
 
     #[test]
@@ -332,7 +299,6 @@ mod tests {
                         argument_hint: String::new(),
                     }],
                 }),
-                composed: Some(Composed::default()),
             },
             config: ConfigWork {
                 settings: Some(ConfigFile::default()),
@@ -353,12 +319,6 @@ mod tests {
                     themes_dir: "/c/themes".into(),
                     login_shell: "/bin/zsh".into(),
                     home: "/home/me".into(),
-                }),
-            },
-            console: ConsoleWork {
-                dialog: Some(Dialog {
-                    session: "0a".into(),
-                    open: false,
                 }),
             },
         })));
@@ -532,27 +492,6 @@ mod tests {
                         home: None,
                         dir: "/w".into(),
                         commands: Vec::new(),
-                    },
-                }),
-                Change::Console(ConsoleChange::Dialog {
-                    dialog: Dialog {
-                        session: "0a".into(),
-                        open: true,
-                    },
-                }),
-                Change::Prompt(PromptChange::Composed {
-                    composed: Composed {
-                        asked: 4,
-                        shell: true,
-                        image_missing: false,
-                        typing: vec![
-                            Typing::Text { text: "!".into() },
-                            Typing::Pause { ms: 40 },
-                            Typing::Paste { text: "ls".into() },
-                            Typing::Key {
-                                name: "Enter".into(),
-                            },
-                        ],
                     },
                 }),
             ]),

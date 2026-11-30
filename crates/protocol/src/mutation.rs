@@ -77,11 +77,7 @@ impl Request {
     pub fn mutates(&self) -> bool {
         match self {
             Self::Ask { ask, .. } => ask.mutates(),
-            Self::Stop { .. }
-            | Self::Kill { .. }
-            | Self::Rename { .. }
-            | Self::HandBackName { .. }
-            | Self::TakeRequests { .. }
+            Self::TakeRequests { .. }
             | Self::ApproveRelay { .. }
             | Self::DeclineRelay { .. }
             | Self::Release { .. }

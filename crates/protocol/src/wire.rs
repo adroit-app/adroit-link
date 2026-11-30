@@ -41,27 +41,6 @@ pub(crate) mod wide_opt {
     }
 }
 
-/// A map keyed by 128-bit ids, each key a decimal string.
-pub(crate) mod wide_keys {
-    use super::*;
-
-    pub(crate) fn serialize<S: Serializer, V: Serialize>(
-        map: &BTreeMap<u128, V>,
-        out: S,
-    ) -> Result<S::Ok, S::Error> {
-        out.collect_map(map.iter().map(|(k, v)| (k.to_string(), v)))
-    }
-
-    pub(crate) fn deserialize<'de, D: Deserializer<'de>, V: Deserialize<'de>>(
-        input: D,
-    ) -> Result<BTreeMap<u128, V>, D::Error> {
-        BTreeMap::<String, V>::deserialize(input)?
-            .into_iter()
-            .map(|(k, v)| Ok((k.parse().map_err(D::Error::custom)?, v)))
-            .collect()
-    }
-}
-
 /// A map whose keys JSON cannot name, as a list of its keys and values.
 pub(crate) mod pairs {
     use super::*;

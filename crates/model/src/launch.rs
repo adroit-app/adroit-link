@@ -113,18 +113,3 @@ pub struct TargetSelection {
     pub model_source: ModelSource,
     pub permissions: AgentPermissions,
 }
-
-/// What an agent's screen says of it while it starts.
-#[derive(
-    Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum StartupReadiness {
-    #[default]
-    Spawned,
-    Ready,
-    AwaitingTrust,
-    AwaitingPermission,
-    AwaitingInput,
-    Stalled,
-}

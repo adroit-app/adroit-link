@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use adroit_model::{Agent, AgentPermissions, TerminalProgram, TerminalSession};
+use adroit_model::{TerminalProgram, TerminalSession};
 use serde::{Deserialize, Serialize};
 
 use crate::{DraftChanges, Drafts, HostPath};
@@ -33,15 +33,6 @@ pub enum Ask {
         stamp: crate::MutationStamp,
     },
     MutationEpoch,
-    SubmitPrompt {
-        session: String,
-        agent: Agent,
-        text: String,
-        images: Vec<PathBuf>,
-    },
-    /// Start a session with its program held back until the session is
-    /// released.
-    StartSession(Box<SessionStart>),
     /// Start a shell, a Neovim or a command with its program held back until
     /// the terminal is released.
     StartTerminal(Box<TerminalStart>),
@@ -184,39 +175,6 @@ pub enum Ask {
     },
 }
 
-/// A session to start.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct SessionStart {
-    pub agent: Agent,
-    /// The profile it starts from, which has to start `agent`; `agent`'s
-    /// default profile when none is named.
-    #[serde(default)]
-    pub profile: Option<adroit_model::profile::ProfileId>,
-    pub name: String,
-    /// Whether the person starting it gave the name, which its agent then
-    /// never changes; a name made from the prompt is the agent's to change.
-    #[serde(default)]
-    pub name_given: bool,
-    /// Where it runs, or the draft's place a new folder is made under when
-    /// it is the scratch folder.
-    pub cwd: HostPath,
-    /// Made from a draft, whose place may be the scratch folder.
-    pub draft: bool,
-    pub model: Option<String>,
-    pub permissions: AgentPermissions,
-    pub prompt: String,
-    pub images: Vec<PathBuf>,
-    /// The conversation it continues, by its id.
-    pub resume: Option<String>,
-    /// The folder of a profile's own that keeps the conversation it
-    /// continues, which it has to run in; none for its agent's own
-    /// environment.
-    #[serde(default)]
-    pub home: Option<PathBuf>,
-    pub cols: u16,
-    pub rows: u16,
-}
-
 /// A shell, a Neovim or a command to start.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TerminalStart {
@@ -277,10 +235,6 @@ pub enum Answer {
     },
     MutationEpoch {
         epoch: u64,
-    },
-    /// The session started, by its id, held until released.
-    Session {
-        id: String,
     },
     /// The terminal started, held until released.
     Terminal {

@@ -1,7 +1,6 @@
 //! What the prompt asks of the work host: the prompts sent before in a
 //! project, read afresh each time the user steps back through them, and the
-//! commands `/` offers where the prompt's session runs, and how a prompt is
-//! typed into the session it goes to.
+//! commands `/` offers where the prompt's session runs.
 
 use std::path::PathBuf;
 
@@ -59,19 +58,6 @@ pub enum Typing {
     Pause { ms: u64 },
 }
 
-/// How a prompt is typed into a session of the agent it goes to, composed
-/// for the request numbered `asked`.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Composed {
-    pub asked: u64,
-    /// The agent runs the prompt as a shell command.
-    pub shell: bool,
-    /// An image attached to it is no longer there.
-    pub image_missing: bool,
-    /// The steps that type it, Enter last.
-    pub typing: Vec<Typing>,
-}
-
 /// What the host read for the prompt.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct PromptWork {
@@ -79,8 +65,6 @@ pub struct PromptWork {
     pub history: Option<HistoryRead>,
     /// The commands last read for `/`; none until some are.
     pub commands: Option<CommandsRead>,
-    /// The prompt last composed; none until one is asked for.
-    pub composed: Option<Composed>,
 }
 
 /// One change to what the host read for the prompt.
@@ -89,7 +73,6 @@ pub struct PromptWork {
 pub enum PromptChange {
     History { read: HistoryRead },
     Commands { read: CommandsRead },
-    Composed { composed: Composed },
 }
 
 impl PromptWork {
@@ -98,7 +81,6 @@ impl PromptWork {
         match change {
             PromptChange::History { read } => set(&mut self.history, Some(read)),
             PromptChange::Commands { read } => set(&mut self.commands, Some(read)),
-            PromptChange::Composed { composed } => set(&mut self.composed, Some(composed)),
         }
     }
 }
