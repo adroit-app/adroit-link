@@ -105,8 +105,9 @@ stream id as a 32-bit integer, and a body.
 | `terminal/<id>` | one connection to the server's terminal host, as bytes |
 | `file` | the server's files |
 
-An id has no `/`; a terminal stream's id is any name the client chooses. A side
-that does not know a name resets the stream.
+An id has no `/`; a terminal stream's id is any name the client chooses. A new
+session's id is a UUID the client chooses, the one the server's delegation
+knows the session by. A side that does not know a name resets the stream.
 
 ### Messages on a stream
 
@@ -125,8 +126,13 @@ Every stream message on the others is one JSON object, of the types of
 - On `session/<id>`, the client sends session requests and the server sends
   session replies. A client starts a session by opening its stream and asking
   `start` there; asking it of a session that runs already starts nothing.
-  A `start` may name the agent's own permission mode, which takes the place
-  of the one the user's settings for the agent give; Claude Code takes one.
+  A `start` may name the profile of the user's settings to run under, with
+  its own login; the permissions, in the settings' terms, which the server
+  turns into the agent's own; or the agent's own permission mode, which takes
+  the place of both; Claude Code takes one. A `start` may ask for a folder of
+  the session's own under the server's scratch folder in place of `dir`.
+  A `prompt` may carry images beside its text. `rename` names the session
+  anew, and `forget` lets go of one whose driver ended.
   While the session is idle, `tui` stops its driver and is answered with the
   command, and the folder to run it in, that opens the conversation in the
   agent's own TUI; a `start` afterwards resumes the conversation the session's

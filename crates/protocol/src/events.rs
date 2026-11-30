@@ -229,6 +229,15 @@ pub enum Delivery {
     FollowUp,
 }
 
+/// An image that goes with a prompt.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PromptImage {
+    /// Its type, such as `image/png`.
+    pub mime: String,
+    /// Its bytes, in base64.
+    pub data: String,
+}
+
 /// What a client asks of a session on its stream.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
@@ -254,9 +263,32 @@ pub enum SessionRequest {
         /// settings give; refused for an agent that takes none.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         permission_mode: Option<String>,
+        /// The profile of the user's settings it runs under, with that
+        /// profile's own login; the agent's default profile when none is named.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        profile: Option<String>,
+        /// What the agent may do without asking, as the user's settings say
+        /// it, which the server turns into each agent's own terms; the
+        /// profile's when none is given. A `permission_mode` takes its place.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        permissions: Option<adroit_model::AgentPermissions>,
+        /// Runs in a folder of its own the server makes under its scratch
+        /// folder, in place of `dir`, which may then be empty.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        scratch: bool,
     },
     /// Ends the session; its agent keeps its conversation.
     Stop {
+        id: String,
+    },
+    /// Calls the session `name` from now on.
+    Rename {
+        id: String,
+        name: String,
+    },
+    /// Lets go of a session whose driver ended: it is listed no longer, and
+    /// its log is gone. Refused while its driver runs.
+    Forget {
         id: String,
     },
     /// The log from `from` on, then each event as it happens.
@@ -270,6 +302,9 @@ pub enum SessionRequest {
         text: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         delivery: Option<Delivery>,
+        /// Images that go with the text, in the order they were attached.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        images: Vec<PromptImage>,
     },
     Interrupt {
         id: String,
@@ -333,6 +368,9 @@ pub struct SessionSummary {
     /// The code of the session that started it; none for one the user started.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<String>,
+    /// The profile it runs under, as the user's settings name it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
     /// Its driver runs; a session whose driver ended is listed until the
     /// server forgets it, and a start brings it back.
     pub running: bool,

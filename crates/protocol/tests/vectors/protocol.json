@@ -30,14 +30,19 @@
     { "op": "start", "id": "r0c", "agent": "claude", "dir": "/work", "resume": "5f1c-session" },
     { "op": "start", "id": "r0d", "agent": "pi", "dir": "/work", "name": "fix the fixture" },
     { "op": "start", "id": "r0e", "agent": "claude", "dir": "/work", "permission_mode": "default" },
+    { "op": "start", "id": "r0f", "agent": "codex", "dir": "/work", "profile": "work", "permissions": { "profile": "read_only" } },
+    { "op": "start", "id": "r0g", "agent": "claude", "dir": "", "scratch": true },
     { "op": "tui", "id": "r7" },
     { "op": "subscribe", "from": 1 },
     { "op": "prompt", "id": "r1", "text": "Fix the tests." },
     { "op": "prompt", "id": "r2", "text": "Also the docs.", "delivery": "steer" },
+    { "op": "prompt", "id": "r2b", "text": "Like this.", "images": [ { "mime": "image/png", "data": "iVBORw0KGgo=" } ] },
     { "op": "interrupt", "id": "r3" },
     { "op": "answer", "id": "r4", "ask": "a1", "reply": { "reply": "deny", "reason": "not now" } },
     { "op": "answer", "id": "r5", "ask": "a3", "reply": { "reply": "text", "text": "fix: refresh the fixture" } },
-    { "op": "stop", "id": "r6" }
+    { "op": "stop", "id": "r6" },
+    { "op": "rename", "id": "r8", "name": "fix the docs" },
+    { "op": "forget", "id": "r9" }
   ],
   "session_reply": [
     { "op": "event", "seq": 1, "at": 1764374400000, "type": "turn_started", "turn": "t1" },
@@ -48,7 +53,7 @@
     { "op": "tui", "id": "r7", "dir": "/work", "command": ["claude", "--resume", "5f1c-session"] }
   ],
   "sessions_reply": [
-    { "op": "listed", "sessions": [ { "id": "s1", "agent": "codex", "dir": "/work", "name": "fix the fixture", "conversation": "019a-thread", "code": "k3m9", "parent": "fpar", "running": true, "working": false, "waiting": true, "last": 42 } ] },
+    { "op": "listed", "sessions": [ { "id": "s1", "agent": "codex", "dir": "/work", "name": "fix the fixture", "conversation": "019a-thread", "code": "k3m9", "parent": "fpar", "profile": "work", "running": true, "working": false, "waiting": true, "last": 42 } ] },
     { "op": "changed", "session": { "id": "s2", "agent": "claude", "dir": "/work/b", "running": false, "working": false, "waiting": false, "last": 0 } }
   ],
   "file_request": [
