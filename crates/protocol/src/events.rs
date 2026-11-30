@@ -318,7 +318,7 @@ pub enum SessionReply {
 }
 
 /// A session the server drives, as the sessions stream lists it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SessionSummary {
     pub id: String,
     pub agent: String,
@@ -327,6 +327,12 @@ pub struct SessionSummary {
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub conversation: Option<String>,
+    /// The code other sessions and the user's commands name it by.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// The code of the session that started it; none for one the user started.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent: Option<String>,
     /// Its driver runs; a session whose driver ended is listed until the
     /// server forgets it, and a start brings it back.
     pub running: bool,

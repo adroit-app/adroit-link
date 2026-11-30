@@ -48,7 +48,7 @@
     { "op": "tui", "id": "r7", "dir": "/work", "command": ["claude", "--resume", "5f1c-session"] }
   ],
   "sessions_reply": [
-    { "op": "listed", "sessions": [ { "id": "s1", "agent": "codex", "dir": "/work", "name": "fix the fixture", "conversation": "019a-thread", "running": true, "working": false, "waiting": true, "last": 42 } ] },
+    { "op": "listed", "sessions": [ { "id": "s1", "agent": "codex", "dir": "/work", "name": "fix the fixture", "conversation": "019a-thread", "code": "k3m9", "parent": "fpar", "running": true, "working": false, "waiting": true, "last": 42 } ] },
     { "op": "changed", "session": { "id": "s2", "agent": "claude", "dir": "/work/b", "running": false, "working": false, "waiting": false, "last": 0 } }
   ],
   "file_request": [
