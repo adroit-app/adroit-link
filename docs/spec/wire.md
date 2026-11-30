@@ -138,6 +138,8 @@ Every stream message on the others is one JSON object, of the types of
   the sessions it drives first, then each session that starts or changes how
   it stands.
 - On `file`, the client sends file requests and the server sends file replies.
+  A file's contents go in base64 both ways, in the `read` reply and in the
+  `write` request, so a file of any bytes can be carried.
 
 The vectors in `crates/protocol/tests/vectors/protocol.json` show one of each
 kind of session and file message, as they are written.

@@ -114,6 +114,7 @@ pub enum FileReply {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         stat: Option<FileStat>,
     },
+    /// The file's contents, in base64, and the version they were read at.
     Read {
         id: String,
         contents: String,
