@@ -54,7 +54,8 @@
   ],
   "sessions_reply": [
     { "op": "listed", "sessions": [ { "id": "s1", "agent": "codex", "dir": "/work", "name": "fix the fixture", "conversation": "019a-thread", "code": "k3m9", "parent": "fpar", "profile": "work", "running": true, "working": false, "waiting": true, "last": 42 } ] },
-    { "op": "changed", "session": { "id": "s2", "agent": "claude", "dir": "/work/b", "running": false, "working": false, "waiting": false, "last": 0 } }
+    { "op": "changed", "session": { "id": "s2", "agent": "claude", "dir": "/work/b", "running": false, "working": false, "waiting": false, "last": 0 } },
+    { "op": "removed", "id": "s3" }
   ],
   "file_request": [
     { "op": "stat", "id": "f1", "path": "/work/src/lib.rs" },

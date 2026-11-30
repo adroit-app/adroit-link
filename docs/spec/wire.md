@@ -143,7 +143,8 @@ Every stream message on the others is one JSON object, of the types of
 - On `sessions`, the client sends nothing and the server sends the list of
   the sessions it drives first, then each session that starts or changes how
   it stands. Each names the code other sessions and the user's commands
-  know it by, and the code of the session that started it, if one did.
+  know it by, and the code of the session that started it, if one did. A
+  session let go of with `forget` is told as `removed`.
 - On `file`, the client sends file requests and the server sends file replies.
   A file's contents go in base64 both ways, in the `read` reply and in the
   `write` request, so a file of any bytes can be carried.

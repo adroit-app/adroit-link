@@ -390,6 +390,8 @@ pub enum SessionsReply {
     Listed { sessions: Vec<SessionSummary> },
     /// One session started, or changed how it stands.
     Changed { session: SessionSummary },
+    /// The session `id` was let go of: it is listed no longer.
+    Removed { id: String },
 }
 
 /// A session as its events leave it.
