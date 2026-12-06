@@ -1,7 +1,8 @@
 # Adroit Link
 
 The connection every Adroit server and client speaks: Noise over Unix sockets,
-TCP and WebSocket, multiplexed streams, pairing, and the wire protocol.
+TCP and WebSocket, multiplexed streams and pairing. What goes on the streams
+is each program's own, not this repository's.
 
 ## How it is built
 
@@ -41,10 +42,6 @@ Run `just ci` before reporting a change as done. CI runs the same recipe.
 | --- | --- |
 | `crates/link/` | the link: keys, transports, the Noise handshake, multiplexed streams, streams as bytes, admission, pairing and local registration |
 | `crates/link/tests/vectors/` | the wire format's fixed vectors |
-| `crates/link-ffi/` | the link bound for Swift through UniFFI, for Adroit for iOS; `just swift` writes the bindings |
-| `crates/protocol/` | what a server and its clients say on the streams: requests, events, sessions as events, the server's files, settings, versions |
-| `crates/protocol/tests/vectors/` | one of each kind of session and file message, as it is written |
-| `crates/model/` | the data every part shares: sessions, places, the tree they form, agents' launch settings, with test builders |
 | `docs/` | concept, ADRs, specs |
 
 ## Language
@@ -74,9 +71,6 @@ Scoped Commits:
 | Scope | Covers |
 | --- | --- |
 | `link` | `crates/link/` |
-| `link-ffi` | `crates/link-ffi/` |
-| `protocol` | `crates/protocol/` |
-| `model` | `crates/model/` |
 | `docs` | `docs/concept.md`, `README.md`, `AGENTS.md` |
 | `adr` | `docs/adr/` |
 | `spec` | `docs/spec/` |

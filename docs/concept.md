@@ -8,9 +8,8 @@ built on it are recorded as ADRs.
 
 The connection between an Adroit server, which runs where the agents run, and
 the clients that drive it: Desktop, the CLI, and later iOS and the Web. It is
-one library, and the one thing every server and client depends on: the
-transports, the handshake, the streams a link carries, pairing, and the
-messages the two sides send, with the data model they describe.
+one library: the transports, the handshake, the streams a link carries and
+pairing.
 
 ## Who it is for
 
@@ -30,13 +29,11 @@ author of a client in another language who never reads this code.
 - **The wire is written down.** Every byte a side sends is specified, with
   vectors to check against, so an implementation in another language is
   possible.
-- **Changes are sent once.** A change goes under an ID, so sending it again
-  after a lost answer changes nothing, and a lost answer is reported as
-  unknown, not guessed.
 
 ## What it does not do
 
+- Say what goes on the streams. Each program names its streams and defines
+  their messages; the link carries them as bytes.
 - Reach a server from outside its network. Tailscale and the like do that.
-- Decide what the server does with what a client asks. The server holds the
-  work; this holds what they say about it.
+- Decide what the server does with what a client asks.
 - Keep anything a client shows. Each client keeps its own state.

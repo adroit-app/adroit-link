@@ -95,62 +95,11 @@ stream id as a 32-bit integer, and a body.
   as above, breaks the link. Data, credit, end or reset frames for a stream that
   is gone are ignored.
 
-### Names
+### Names and messages
 
-| Name | Carries |
-| --- | --- |
-| `control` | the work host's conversation: the client's requests and the server's events, the work's snapshot and patches among them |
-| `session/<id>` | a session's event log, and the requests about it |
-| `sessions` | the sessions the server drives, then each change to them |
-| `terminal/<id>` | one connection to the server's terminal host, as bytes |
-| `file` | the server's files |
-
-An id has no `/`; a terminal stream's id is any name the client chooses. A new
-session's id is a UUID the client chooses, the one the server's delegation
-knows the session by. A side that does not know a name resets the stream.
-
-### Messages on a stream
-
-On `control` and on a terminal stream, the stream messages joined are bytes,
-cut anywhere:
-
-- `control` carries the work host's conversation as its socket carries it:
-  newline-delimited JSON of the types of `adroit-protocol`, the server's hello
-  first, then the client's requests and the server's events, the work's
-  `snapshot` first and `patch` after.
-- A terminal stream carries the terminal host's own protocol.
-
-Every stream message on the others is one JSON object, of the types of
-`adroit-protocol`:
-
-- On `session/<id>`, the client sends session requests and the server sends
-  session replies. A client starts a session by opening its stream and asking
-  `start` there; asking it of a session that runs already starts nothing.
-  A `start` may name the profile of the user's settings to run under, with
-  its own login; the permissions, in the settings' terms, which the server
-  turns into the agent's own; or the agent's own permission mode, which takes
-  the place of both; Claude Code takes one. A `start` may ask for a folder of
-  the session's own under the server's scratch folder in place of `dir`.
-  A `prompt` may carry images beside its text. `rename` names the session
-  anew, and `forget` lets go of one whose driver ended.
-  While the session is idle, `tui` stops its driver and is answered with the
-  command, and the folder to run it in, that opens the conversation in the
-  agent's own TUI; a `start` afterwards resumes the conversation the session's
-  meta last named, under the driver again.
-  A `subscribe` is answered with the logged events from where it asks, then
-  `caught_up` naming the last of them, then each event as it happens; a
-  client that only wants what is logged stops reading at `caught_up`.
-- On `sessions`, the client sends nothing and the server sends the list of
-  the sessions it drives first, then each session that starts or changes how
-  it stands. Each names the code other sessions and the user's commands
-  know it by, and the code of the session that started it, if one did. A
-  session let go of with `forget` is told as `removed`.
-- On `file`, the client sends file requests and the server sends file replies.
-  A file's contents go in base64 both ways, in the `read` reply and in the
-  `write` request, so a file of any bytes can be carried.
-
-The vectors in `crates/protocol/tests/vectors/protocol.json` show one of each
-kind of session and file message, as they are written.
+A stream's name, and what its messages hold, are the program's that uses the
+link: the link carries a message as the bytes it was given and reads none of
+it. A side that does not know a name resets the stream.
 
 ## Pairing
 
