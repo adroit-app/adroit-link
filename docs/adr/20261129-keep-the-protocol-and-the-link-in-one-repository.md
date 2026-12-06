@@ -1,6 +1,6 @@
 # Keep the protocol and the link in one repository
 
-Status: Accepted
+Status: Superseded by 20261206-carry-the-link-alone-and-leave-the-streams-to-each-product.md.
 
 ## Context
 
